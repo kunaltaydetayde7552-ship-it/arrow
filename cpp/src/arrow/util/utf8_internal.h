@@ -389,12 +389,14 @@ static inline bool UTF8Decode(const uint8_t** data, uint32_t* codepoint) {
   return true;
 }
 
-static inline bool UTF8DecodeReverse(const uint8_t** data, uint32_t* codepoint) {
+static inline bool UTF8DecodeReverse(const uint8_t* first, const uint8_t** data,
+                                     uint32_t* codepoint) {
   const uint8_t* str = *data;
   if (*str < 0x80) {  // ascii
     *codepoint = *str--;
   } else {
-    if (ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str))) {
+    if (ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str)) ||
+        ARROW_PREDICT_FALSE(str == first)) {
       return false;
     }
     uint8_t code_unit_N = (*str--) & 0x3F;  // take last 6 bits
@@ -402,7 +404,8 @@ static inline bool UTF8DecodeReverse(const uint8_t** data, uint32_t* codepoint) 
       uint8_t code_unit_1 = (*str--) & 0x1F;  // take last 5 bits
       *codepoint = (code_unit_1 << 6) + code_unit_N;
     } else {
-      if (ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str))) {
+      if (ARROW_PREDICT_FALSE(str == first) ||
+          ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str))) {
         return false;
       }
       uint8_t code_unit_Nmin1 = (*str--) & 0x3F;  // take last 6 bits
@@ -410,10 +413,14 @@ static inline bool UTF8DecodeReverse(const uint8_t** data, uint32_t* codepoint) 
         uint8_t code_unit_1 = (*str--) & 0x0F;  // take last 4 bits
         *codepoint = (code_unit_1 << 12) + (code_unit_Nmin1 << 6) + code_unit_N;
       } else {
-        if (ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str))) {
+        if (ARROW_PREDICT_FALSE(str == first) ||
+            ARROW_PREDICT_FALSE(!Utf8IsContinuation(*str))) {
           return false;
         }
         uint8_t code_unit_Nmin2 = (*str--) & 0x3F;  // take last 6 bits
+        if (ARROW_PREDICT_FALSE(str == first)) {
+          return false;
+        }
         if (ARROW_PREDICT_TRUE(Utf8Is4ByteStart(*str))) {
           uint8_t code_unit_1 = (*str--) & 0x07;  // take last 3 bits
           *codepoint = (code_unit_1 << 18) + (code_unit_Nmin2 << 12) +
@@ -475,7 +482,7 @@ static inline bool UTF8FindIfReverse(const uint8_t* first, const uint8_t* last,
   while (i >= first) {
     uint32_t codepoint = 0;
     const uint8_t* current = i;
-    if (ARROW_PREDICT_FALSE(!UTF8DecodeReverse(&i, &codepoint))) {
+    if (ARROW_PREDICT_FALSE(!UTF8DecodeReverse(first, &i, &codepoint))) {
       return false;
     }
     if (predicate(codepoint)) {

@@ -452,7 +452,7 @@ TEST(UTF8DecodeReverse, Basics) {
     const uint8_t* end = begin + s.length();
     const uint8_t* i = end - 1;
     uint32_t codepoint;
-    EXPECT_TRUE(UTF8DecodeReverse(&i, &codepoint));
+    EXPECT_TRUE(UTF8DecodeReverse(begin, &i, &codepoint));
     EXPECT_EQ(i, begin - 1);
   };
 
@@ -470,11 +470,12 @@ TEST(UTF8DecodeReverse, Basics) {
     const uint8_t* end = begin + s.length();
     const uint8_t* i = end - 1;
     uint32_t codepoint;
-    EXPECT_FALSE(UTF8DecodeReverse(&i, &codepoint));
+    EXPECT_FALSE(UTF8DecodeReverse(begin, &i, &codepoint));
   };
 
   // too many continuation code units
   CheckInvalid("a\x80");
+  CheckInvalid("\x80");
   CheckInvalid("\xC0\x80\x80");
   CheckInvalid("\xE0\x80\x80\x80");
   CheckInvalid("\xF0\x80\x80\x80\x80");
