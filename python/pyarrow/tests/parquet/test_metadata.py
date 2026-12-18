@@ -781,6 +781,17 @@ def test_metadata_append_row_groups_diff(t1, t2, expected_error):
         meta1.append_row_groups(meta2)
 
 
+def test_metadata_append_row_groups_rejects_none():
+    table = pa.table({'col1': range(2)})
+    buf = io.BytesIO()
+    pq.write_table(table, buf)
+    buf.seek(0)
+    metadata = pq.ParquetFile(buf).metadata
+
+    with pytest.raises(TypeError):
+        metadata.append_row_groups(None)
+
+
 @pytest.mark.s3
 def test_write_metadata_fs_file_combinations(tempdir, s3_example_s3fs):
     s3_fs, s3_path = s3_example_s3fs

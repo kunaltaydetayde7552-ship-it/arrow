@@ -659,8 +659,11 @@ cdef class FunctionOptions(_Weakrefable):
         string_repr = frombytes(self.get_options().ToString())[1:-1]
         return f"{type_name}({string_repr})"
 
-    def __eq__(self, FunctionOptions other):
-        return self.get_options().Equals(deref(other.get_options()))
+    def __eq__(self, other):
+        if not isinstance(other, FunctionOptions):
+            return NotImplemented
+        return self.get_options().Equals(
+            deref((<FunctionOptions> other).get_options()))
 
 
 def _raise_invalid_function_option(value, description, *,

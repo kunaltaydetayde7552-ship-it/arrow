@@ -398,8 +398,10 @@ cdef class Result(_Weakrefable):
     def __reduce__(self):
         return Result.deserialize, (self.serialize(),)
 
-    def __eq__(self, Result other):
-        return deref(self.result.get()) == deref(other.result.get())
+    def __eq__(self, other):
+        if not isinstance(other, Result):
+            return NotImplemented
+        return deref(self.result.get()) == deref((<Result> other).result.get())
 
     def __repr__(self):
         return f"<pyarrow.flight.Result body=({self.body.size} bytes)>"
@@ -447,8 +449,11 @@ cdef class BasicAuth(_Weakrefable):
     def __reduce__(self):
         return BasicAuth.deserialize, (self.serialize(),)
 
-    def __eq__(self, BasicAuth other):
-        return deref(self.basic_auth.get()) == deref(other.basic_auth.get())
+    def __eq__(self, other):
+        if not isinstance(other, BasicAuth):
+            return NotImplemented
+        return deref(self.basic_auth.get()) == deref(
+            (<BasicAuth> other).basic_auth.get())
 
     def __repr__(self):
         return (f"<pyarrow.flight.BasicAuth username={self.username!r} "
@@ -914,8 +919,11 @@ cdef class SchemaResult(_Weakrefable):
     def __reduce__(self):
         return SchemaResult.deserialize, (self.serialize(),)
 
-    def __eq__(self, SchemaResult other):
-        return deref(self.result.get()) == deref(other.result.get())
+    def __eq__(self, other):
+        if not isinstance(other, SchemaResult):
+            return NotImplemented
+        return deref(self.result.get()) == deref(
+            (<SchemaResult> other).result.get())
 
     def __repr__(self):
         return f"<pyarrow.flight.SchemaResult schema=({self.schema})>"

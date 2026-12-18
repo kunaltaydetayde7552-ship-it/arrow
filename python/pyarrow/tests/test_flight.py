@@ -2061,6 +2061,17 @@ def test_roundtrip_types():
     assert endpoint == flight.FlightEndpoint.deserialize(endpoint.serialize())
 
 
+def test_value_types_are_not_equal_to_none():
+    values = [
+        flight.Result(b"result"),
+        flight.BasicAuth(b"user", b"password"),
+        flight.SchemaResult(pa.schema([])),
+    ]
+    for value in values:
+        assert value != None  # noqa: E711
+        assert None != value  # noqa: E711
+
+
 def test_pickle_flight_types():
     """Flight value types should round-trip through pickle (GH-35150)."""
     action = flight.Action("action1", b"action1-body")

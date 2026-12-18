@@ -1203,7 +1203,7 @@ cdef class FileMetaData(_Weakrefable):
             c_string c_path = tobytes(path)
         self._metadata.set_file_path(c_path)
 
-    def append_row_groups(self, FileMetaData other):
+    def append_row_groups(self, FileMetaData other not None):
         """
         Append row groups from other FileMetaData object.
 
